@@ -817,6 +817,56 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(6px)}
 .rv{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* hero responsivo: produto sempre dentro do palco, sem cobrir o texto */
+.veh img{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:860px;max-height:none;object-fit:contain;object-position:50% 100%}
+.nav .btn{white-space:nowrap}
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
+  .hero .stage{inset:auto;top:calc(var(--nh,72px) + 3svh);left:5vw;right:5vw;bottom:calc(var(--sb,48svh) + 2svh);height:auto}
+  .hero{align-content:end}
+  .nart.w{margin-left:0}
+  .veh{place-items:center}
+  .veh img{max-width:100%;object-position:50% 100%;-webkit-box-reflect:none}
+  .bigname{top:calc(var(--nh,72px) + 1svh);font-size:clamp(64px,21vw,220px)}
+  .hcopy>*{max-width:none}
+  .hcopy{padding-bottom:14px}
+  .hcopy h1{font-size:clamp(30px,8.4vw,58px);margin:0 0 14px}
+  .hmeta{position:static;text-align:left;padding:0 max(5vw,16px) max(22px,3svh);display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:14px}
+  .hmeta>#hl,.hmeta>.m,.hmeta>.n{grid-column:1}
+  .hmeta>.dots{grid-column:1/-1;justify-content:flex-start;margin-top:6px}
+  .hmeta>.hv{grid-column:2;grid-row:1/4;align-self:end}
+  .hmeta .lg{margin:0 0 6px}
+  .hmeta .n{font-size:clamp(20px,4.6vw,30px)}
+  .hcue{display:none}
+}
+@media (orientation:portrait) and (min-width:761px) and (max-width:1100px){
+  .hcopy p{display:block;font-size:17px;max-width:52ch}
+}
+@media (max-width:760px){
+  .hcopy .hrow .btn{flex:1 1 0;justify-content:center;white-space:nowrap;min-width:0}
+  .ft-cta .hrow{width:100%;flex-wrap:wrap}
+  .ft-cta .hrow .btn{flex:1 1 auto;justify-content:center;white-space:nowrap}
+}
+.gsel{white-space:nowrap}
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
+  .sitem .simg{inset:17svh 3vw var(--sib,40svh) 3vw}
+  .sitem .simg img{max-height:var(--sih,36svh);max-width:94vw}
+}
+@media (max-width:380px){
+  .hcopy .hrow .btn{padding:0 10px;font-size:13px}
+  .nav .btn{padding:0 14px;font-size:14px}
+  .hmeta .hv{padding:0 14px;font-size:13px}
+}
+
+@media (max-width:760px){
+  .sinfo .specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .sinfo .spec{padding:8px 10px;min-width:0}
+  .sinfo .spec strong{font-size:15px;white-space:nowrap}
+  .sinfo .spec small{white-space:nowrap}
+  .sinfo .t{font-size:30px}
+  .sinfo .lg{--lh:30px;margin-bottom:6px}
+  .ft-bot{padding-bottom:84px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="intro.js"></script>
@@ -900,7 +950,7 @@ setTimeout(()=>{if(document.getElementById('intro')&&!o.classList.contains('go')
   <div class="stage" id="stage"></div>
   <div class="wrap hcopy">
     <h1 class="disp">A cidade agora é elétrica.</h1>
-    <p>A maior importadora de veículos elétricos do Brasil. Scooters e patinetes com design exclusivo ZVT: cinquenta modelos para quem quer andar mais e gastar menos.</p>
+    <p>A maior importadora de veículos elétricos do Brasil. Scooters e patinetes com design exclusivo ZVT: 53 modelos para quem quer andar mais e gastar menos.</p>
     <div class="hrow"><a class="btn pri" href="#modelos">Ver todos os modelos</a><a class="btn" href="#contato">Quero revender</a></div>
   </div>
   <div class="hmeta"><div id="hl"></div><div class="m" id="hm"></div><div class="n disp" id="hn"></div><div class="dots" id="dots"></div><button class="btn hv" id="hv">Ver ficha técnica</button></div>
@@ -1102,6 +1152,9 @@ function init(){
   };
   ds.forEach((d,k)=>d.onclick=()=>{const span=hw.offsetHeight-innerHeight,iv=IV()+SV();scrollTo({top:hw.offsetTop+iv+(span-iv)*k/(H.length-1),behavior:RM?'auto':'smooth'})});
   addEventListener('scroll',onHero,{passive:true});addEventListener('resize',onHero);onHero();
+  const fitHero=()=>{const he=$('#hero'),hb=he.getBoundingClientRect(),c=$('.hcopy').getBoundingClientRect(),m=$('.hmeta').getBoundingClientRect(),nv=document.querySelector('.nav');
+    const top=Math.min(c.top,m.top)-hb.top;he.style.setProperty('--sb',Math.max(0,hb.height-top)+'px');if(nv)he.style.setProperty('--nh',nv.getBoundingClientRect().height+'px')};
+  fitHero();addEventListener('resize',fitHero);document.fonts&&document.fonts.ready.then(fitHero);new ResizeObserver(fitHero).observe($('.hcopy'));
   $('#hv').onclick=e=>openPdp(P.find(p=>p.s===$('#hv').dataset.s),e);
 
   // marquee
@@ -1126,6 +1179,9 @@ function init(){
   $('.show').style.height=(S.length*90+60)+'svh';
   $('#sitems').innerHTML=S.map(p=>`<div class="sitem"><div class="sname disp">${esc(p.n)}</div><div class="simg"><div class="pic" style="--r:${p.r};--m:url('${cut(p)}')"><img src="${cut(p)}" alt="${esc(p.n)}" loading="lazy"><div class="shine"></div></div></div><div class="sinfo">${lg(BK(p.b))}<div class="t disp">${esc(p.n)}</div><div class="b">${esc(sub(p))}</div><div class="specs">${specs(p)}</div><button class="btn sbtn" data-s="${p.s}">Ver ficha completa</button></div></div>`).join('');
   document.querySelectorAll('.sbtn').forEach(b=>b.onclick=e=>openPdp(P.find(p=>p.s===b.dataset.s),e));
+  const fitShow=()=>{const vh=innerHeight;document.querySelectorAll('.sitem').forEach(it=>{const inf=it.querySelector('.sinfo');const ih=inf.offsetHeight,bt=parseFloat(getComputedStyle(inf).bottom)||0,gap=vh*.03;
+    it.style.setProperty('--sib',(ih+bt+gap)+'px');it.style.setProperty('--sih',Math.max(140,vh*.83-ih-bt-gap)+'px')})};
+  fitShow();addEventListener('resize',fitShow);document.fonts&&document.fonts.ready.then(fitShow);
   const SI=[...document.querySelectorAll('.sitem')],sec=$('.show'),stk=$('#sticky');
   let lastA=-1;
   $('#sct').textContent=String(S.length).padStart(2,'0');
